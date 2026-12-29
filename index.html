@@ -1,74 +1,174 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
+<html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#145da8">
-<meta name="description" content="Administra ventas, gastos e inventario de tu negocio.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Mi Negocio Fácil</title>
+<meta name="theme-color" content="#145da8"><title>Mi Negocio Fácil</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#145da8;--blue2:#eaf3ff;--ink:#172334;--muted:#68778a;--bg:#f3f6fa;--green:#16834a;--red:#bd3542;--line:#e4eaf1}
+:root{--blue:#145da8;--ink:#172334;--muted:#68778a;--bg:#f3f6fa;--green:#16834a;--red:#bd3542;--line:#e4eaf1}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:linear-gradient(135deg,#104d91,#1877c9);color:white;padding:22px max(18px,calc((100vw - 960px)/2));}
+header{background:linear-gradient(135deg,#104d91,#1877c9);color:#fff;padding:22px max(18px,calc((100vw - 960px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center}
 header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#dcecff}
-main{max-width:960px;margin:18px auto;padding:0 14px 40px}.hero{background:white;border-radius:18px;padding:18px;box-shadow:0 5px 20px #17395c12}
-.hero small,.muted{color:var(--muted)}.balance{font-size:32px;font-weight:800;margin:5px 0 14px}
+main{max-width:960px;margin:18px auto;padding:0 14px 40px}
+.hero,.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 5px 20px #17395c12}
+.balance{font-size:32px;font-weight:800;margin:5px 0 14px}.muted{color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f7f9fc;padding:13px;border-radius:13px}.metric b{display:block;font-size:19px;margin-top:5px}
-.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;padding:10px 14px;border-radius:999px;color:var(--ink);font-weight:650}.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
-.panel{background:white;border-radius:16px;padding:18px;box-shadow:0 5px 20px #17395c0b}.panel h2{font-size:19px;margin:0 0 14px}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:10px;font:inherit;background:white;color:var(--ink)}.full{grid-column:1/-1}
-button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer}
-.list{margin-top:17px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.amount{font-weight:750;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
-.notice{padding:10px 12px;border-radius:10px;background:#eaf7ef;color:#17633b;margin:12px 0}.empty{padding:18px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:12px}
-footer{max-width:960px;margin:auto;padding:0 18px 30px;color:var(--muted);font-size:12px}
-@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards .metric:last-child{grid-column:1/-1}form{grid-template-columns:1fr}.full{grid-column:auto}.balance{font-size:28px}}
-</style>
-</head>
-<body>
-<header><h1>▣ Mi Negocio Fácil</h1><p>Tu negocio, bajo control.</p></header>
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:999px;font-weight:650;cursor:pointer}
+.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:10px;font:inherit;background:#fff}.full{grid-column:1/-1}
+button.primary{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font:inherit;cursor:pointer;width:100%}
+button.secondary{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer}
+button.link{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;font:inherit}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.positive{color:var(--green)}.negative{color:var(--red)}.amount{font-weight:750;white-space:nowrap}
+.notice{padding:10px 12px;border-radius:10px;background:#eaf7ef;color:#17633b;margin:12px 0}
+.error{background:#fdecec;color:#8c1d28}.empty{padding:18px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:12px}
+.auth{max-width:430px;margin:28px auto}.auth h2{margin-top:0}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards .metric:last-child{grid-column:1/-1}form{grid-template-columns:1fr}.full{grid-column:auto}}
+</style></head><body>
+<header><div><h1>▣ Mi Negocio Fácil</h1><p>Tu negocio, bajo control.</p></div><button class="secondary" id="logout" style="display:none">Salir</button></header>
 <main>
-<section class="hero">
- <small>Balance registrado</small><div class="balance" id="balance">$0</div>
- <div class="cards">
-  <div class="metric"><small>Ventas</small><b class="positive" id="salesTotal">$0</b></div>
-  <div class="metric"><small>Gastos</small><b class="negative" id="expensesTotal">$0</b></div>
-  <div class="metric"><small>Productos</small><b id="productCount">0</b></div>
- </div>
+<div id="notice"></div>
+<section class="panel auth" id="authView">
+<h2 id="authTitle">Iniciar sesión</h2>
+<p class="muted">Entra con tu cuenta y tus datos te siguen en cualquier celular.</p>
+<form id="authForm" style="grid-template-columns:1fr">
+<div><label>Correo electrónico</label><input name="email" type="email" required autocomplete="email" placeholder="tucorreo@gmail.com"></div>
+<div><label>Clave</label><input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres"></div>
+<button class="primary" id="authBtn">Entrar</button>
+</form>
+<p style="text-align:center"><button class="link" id="toggleAuth">¿No tienes cuenta? Crear cuenta</button></p>
+<p style="text-align:center"><button class="link" id="resetPass">Olvidé mi clave</button></p>
 </section>
-<nav class="tabs" aria-label="Secciones">
- <button class="active" data-tab="inicio">Resumen</button><button data-tab="ventas">Ventas</button><button data-tab="gastos">Gastos</button><button data-tab="inventario">Inventario</button>
+
+<div id="appView" style="display:none">
+<section class="hero"><small class="muted">Balance registrado</small><div class="balance" id="balance">$0</div>
+<div class="cards">
+<div class="metric"><small class="muted">Ventas</small><b class="positive" id="salesTotal">$0</b></div>
+<div class="metric"><small class="muted">Gastos</small><b class="negative" id="expensesTotal">$0</b></div>
+<div class="metric"><small class="muted">Por cobrar (fiados)</small><b id="debtTotal">$0</b></div>
+</div><p class="muted" id="userEmail"></p></section>
+<nav class="tabs">
+<button class="active" data-tab="inicio">Resumen</button><button data-tab="ventas">Ventas</button><button data-tab="gastos">Gastos</button><button data-tab="inventario">Inventario</button><button data-tab="fiados">Fiados</button>
 </nav>
-<div id="notice" aria-live="polite"></div>
-<section class="panel" id="view"></section>
+<section class="panel" id="view"><div class="empty">Cargando tus datos...</div></section>
+</div>
 </main>
-<footer>Versión inicial · En esta versión los datos se guardan únicamente en este navegador y dispositivo. No hay cuentas ni sincronización en la nube. Exporta una copia de seguridad con frecuencia. Esta herramienta no reemplaza la contabilidad ni la facturación electrónica.</footer>
 <script>
-const KEY='mnegociofacil_v1';
-let data={sales:[],expenses:[],products:[]};
-try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved)data={...data,...saved}}catch(e){}
-let tab='inicio';
+const SUPABASE_URL='https://btsggozwfjctucrplrch.supabase.co';
+const SUPABASE_KEY='sb_publishable_fpolQ40D9Fs_3ZbsRlUW2A_WB0pAUhw';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null,tab='inicio',mode='login';
+let data={movimientos:[],productos:[],clientes:[],fiados:[]};
+const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function totals(){let s=data.sales.reduce((a,x)=>a+x.amount,0),g=data.expenses.reduce((a,x)=>a+x.amount,0);return{s,g}}
-function updateHeader(){let {s,g}=totals();document.getElementById('balance').textContent=money(s-g);document.getElementById('salesTotal').textContent=money(s);document.getElementById('expensesTotal').textContent=money(g);document.getElementById('productCount').textContent=data.products.length}
-function msg(t){document.getElementById('notice').innerHTML='<div class="notice">'+esc(t)+'</div>'}
-function rows(arr,type){if(!arr.length)return '<div class="empty">Todavía no hay registros.</div>';return '<div class="list">'+arr.slice().reverse().map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small class="muted">${new Date(x.date).toLocaleDateString('es-CO')}</small></div><span class="amount ${type==='Venta'?'positive':'negative'}">${type==='Venta'?'+':'−'}${money(x.amount)}</span></div>`).join('')+'</div>'}
-function render(){updateHeader();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let v=document.getElementById('view');
-if(tab==='inicio'){let recent=[...data.sales.map(x=>({...x,type:'Venta'})),...data.expenses.map(x=>({...x,type:'Gasto'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);v.innerHTML='<h2>Actividad reciente</h2>'+(recent.length?'<div class="list">'+recent.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small class="muted">${x.type} · ${new Date(x.date).toLocaleDateString('es-CO')}</small></div><span class="amount ${x.type==='Venta'?'positive':'negative'}">${x.type==='Venta'?'+':'−'}${money(x.amount)}</span></div>`).join('')+'</div>':'<div class="empty">Registra tu primera venta o gasto para comenzar.</div>')+'<p class="muted">Consejo: registra cada movimiento para que el resumen sea útil.</p>'}
-if(tab==='ventas'||tab==='gastos'){let sale=tab==='ventas';v.innerHTML=`<h2>Registrar ${sale?'venta':'gasto'}</h2><form id="entry"><div class="full"><label>Concepto</label><input name="name" maxlength="70" required placeholder="${sale?'Ej. Venta de almuerzo':'Ej. Compra de insumos'}"></div><div class="full"><label>Valor en pesos colombianos</label><input name="amount" type="number" min="1" step="1" required placeholder="25000"></div><div class="full"><button class="primary" type="submit">Guardar ${sale?'venta':'gasto'}</button></div></form><h2 style="margin-top:22px">Historial</h2>${rows(sale?data.sales:data.expenses,sale?'Venta':'Gasto')}`;document.getElementById('entry').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),amount=Number(f.get('amount'));if(!name||!Number.isSafeInteger(amount)||amount<=0)return;(sale?data.sales:data.expenses).push({name,amount,date:new Date().toISOString()});save();msg((sale?'Venta':'Gasto')+' guardado correctamente.')}}
-if(tab==='inventario'){v.innerHTML='<h2>Inventario</h2><form id="product"><div><label>Producto</label><input name="name" maxlength="70" required placeholder="Ej. Gaseosa"></div><div><label>Cantidad</label><input name="qty" type="number" min="1" step="1" required value="1"></div><div class="full"><button class="primary">Agregar producto</button></div></form><div class="list">'+(data.products.length?data.products.map((p,i)=>`<div class="item"><div><strong>${esc(p.name)}</strong><small class="muted">${p.qty} unidades</small></div><div><button class="secondary" data-dec="${i}">−</button> <button class="secondary" data-inc="${i}">+</button></div></div>`).join(''):'<div class="empty">Aún no has agregado productos.</div>')+'</div>';document.getElementById('product').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),qty=Number(f.get('qty'));if(!name||!Number.isSafeInteger(qty)||qty<1)return;let p=data.products.find(x=>x.name.toLowerCase()===name.toLowerCase());if(p)p.qty+=qty;else data.products.push({name,qty});save();msg('Inventario actualizado.')};v.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{data.products[+b.dataset.inc].qty++;save()});v.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let p=data.products[+b.dataset.dec];if(p.qty>0)p.qty--;save()})}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(t,err=false){$('notice').innerHTML='<div class="notice '+(err?'error':'')+'">'+esc(t)+'</div>';window.scrollTo({top:0,behavior:'smooth'})}
+function fecha(d){return new Date(d).toLocaleDateString('es-CO')}
+
+$('toggleAuth').onclick=()=>{mode=mode==='login'?'signup':'login';
+ $('authTitle').textContent=mode==='login'?'Iniciar sesión':'Crear cuenta';
+ $('authBtn').textContent=mode==='login'?'Entrar':'Crear mi cuenta';
+ $('toggleAuth').textContent=mode==='login'?'¿No tienes cuenta? Crear cuenta':'¿Ya tienes cuenta? Iniciar sesión';};
+
+$('authForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+ const email=String(f.get('email')).trim(),password=String(f.get('password'));
+ $('authBtn').disabled=true;$('authBtn').textContent='Un momento...';
+ const r=mode==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+ $('authBtn').disabled=false;$('authBtn').textContent=mode==='login'?'Entrar':'Crear mi cuenta';
+ if(r.error)return msg(traducir(r.error.message),true);
+ if(mode==='signup'&&!r.data.session)msg('Cuenta creada. Revisa tu correo y confirma tu cuenta para entrar.');
+ else msg('¡Bienvenido a Mi Negocio Fácil!');};
+
+$('resetPass').onclick=async()=>{const email=prompt('Escribe tu correo para enviarte el enlace de recuperación:');if(!email)return;
+ const r=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.href});
+ msg(r.error?traducir(r.error.message):'Te enviamos un correo para recuperar tu clave.',!!r.error);};
+
+function traducir(m){if(/Invalid login credentials/i.test(m))return 'Correo o clave incorrectos.';
+ if(/already registered/i.test(m))return 'Ese correo ya tiene cuenta. Inicia sesión.';
+ if(/Email not confirmed/i.test(m))return 'Confirma tu cuenta desde el correo que te enviamos.';
+ if(/at least 6/i.test(m))return 'La clave debe tener mínimo 6 caracteres.';return m;}
+
+$('logout').onclick=async()=>{await db.auth.signOut();};
+
+db.auth.onAuthStateChange(async(_e,session)=>{user=session?.user||null;
+ $('authView').style.display=user?'none':'block';
+ $('appView').style.display=user?'block':'none';
+ $('logout').style.display=user?'block':'none';
+ if(user){$('userEmail').textContent='Cuenta: '+user.email;await load();}});
+
+async function load(){
+ const [m,p,c,f]=await Promise.all([
+  db.from('movimientos').select('*').order('created_at',{ascending:false}),
+  db.from('productos').select('*').order('nombre'),
+  db.from('clientes').select('*').order('nombre'),
+  db.from('fiados').select('*').order('created_at',{ascending:false})]);
+ const err=m.error||p.error||c.error||f.error;
+ if(err)return msg('Error cargando datos: '+err.message,true);
+ data={movimientos:m.data,productos:p.data,clientes:c.data,fiados:f.data};render();}
+
+function totals(){let s=0,g=0;data.movimientos.forEach(x=>x.tipo==='venta'?s+=x.valor:g+=x.valor);
+ let d=data.fiados.filter(x=>!x.pagado).reduce((a,x)=>a+x.valor,0);return{s,g,d}}
+
+function render(){let t=totals();
+ $('balance').textContent=money(t.s-t.g);$('salesTotal').textContent=money(t.s);
+ $('expensesTotal').textContent=money(t.g);$('debtTotal').textContent=money(t.d);
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const v=$('view');
+ if(tab==='inicio'){
+   v.innerHTML='<h2>Actividad reciente</h2>'+(data.movimientos.length?data.movimientos.slice(0,8).map(x=>
+   `<div class="item"><div><strong>${esc(x.concepto)}</strong><br><small class="muted">${x.tipo==='venta'?'Venta':'Gasto'} · ${fecha(x.created_at)}</small></div><span class="amount ${x.tipo==='venta'?'positive':'negative'}">${x.tipo==='venta'?'+':'−'}${money(x.valor)}</span></div>`).join('')
+   :'<div class="empty">Registra tu primera venta o gasto para comenzar.</div>');}
+ if(tab==='ventas'||tab==='gastos'){const sale=tab==='ventas',tipo=sale?'venta':'gasto';
+   const rows=data.movimientos.filter(x=>x.tipo===tipo);
+   v.innerHTML=`<h2>Registrar ${tipo}</h2><form id="entry">
+   <div class="full"><label>Concepto</label><input name="concepto" maxlength="70" required placeholder="${sale?'Ej. Venta de almuerzo':'Ej. Compra de insumos'}"></div>
+   <div class="full"><label>Valor en pesos</label><input name="valor" type="number" min="1" step="1" required placeholder="25000"></div>
+   <div class="full"><button class="primary">Guardar ${tipo}</button></div></form><h2>Historial</h2>`+
+   (rows.length?rows.map(x=>`<div class="item"><div><strong>${esc(x.concepto)}</strong><br><small class="muted">${fecha(x.created_at)}</small></div><div><span class="amount ${sale?'positive':'negative'}">${sale?'+':'−'}${money(x.valor)}</span> <button class="secondary" data-del-mov="${x.id}">🗑</button></div></div>`).join(''):'<div class="empty">Todavía no hay registros.</div>');
+   $('entry').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+     const r=await db.from('movimientos').insert({tipo,concepto:String(f.get('concepto')).trim(),valor:Number(f.get('valor'))});
+     if(r.error)return msg(r.error.message,true);msg((sale?'Venta':'Gasto')+' guardado en tu cuenta.');await load();};}
+ if(tab==='inventario'){
+   v.innerHTML=`<h2>Inventario</h2><form id="prod">
+   <div><label>Producto</label><input name="nombre" required placeholder="Ej. Gaseosa"></div>
+   <div><label>Cantidad</label><input name="cantidad" type="number" min="0" step="1" value="1" required></div>
+   <div><label>Precio de venta</label><input name="precio" type="number" min="0" step="1" value="0"></div>
+   <div style="align-self:end"><button class="primary">Agregar</button></div></form>`+
+   (data.productos.length?data.productos.map(p=>`<div class="item"><div><strong>${esc(p.nombre)}</strong><br><small class="muted">${p.cantidad} unidades · ${money(p.precio)}</small></div><div><button class="secondary" data-dec="${p.id}">−</button> <button class="secondary" data-inc="${p.id}">+</button> <button class="secondary" data-del-prod="${p.id}">🗑</button></div></div>`).join(''):'<div class="empty">Aún no has agregado productos.</div>');
+   $('prod').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+     const nombre=String(f.get('nombre')).trim(),cantidad=Number(f.get('cantidad')),precio=Number(f.get('precio')||0);
+     const ex=data.productos.find(p=>p.nombre.toLowerCase()===nombre.toLowerCase());
+     const r=ex?await db.from('productos').update({cantidad:ex.cantidad+cantidad,precio}).eq('id',ex.id)
+               :await db.from('productos').insert({nombre,cantidad,precio});
+     if(r.error)return msg(r.error.message,true);msg('Inventario actualizado.');await load();};}
+ if(tab==='fiados'){
+   const nombreCliente=id=>esc((data.clientes.find(c=>c.id===id)||{}).nombre||'Cliente');
+   v.innerHTML=`<h2>Clientes y fiados</h2><form id="cliente">
+   <div><label>Nombre del cliente</label><input name="nombre" required placeholder="Ej. Doña Marta"></div>
+   <div><label>Teléfono (opcional)</label><input name="telefono" inputmode="tel" placeholder="3001234567"></div>
+   <div class="full"><button class="primary">Agregar cliente</button></div></form>
+   <h2 style="margin-top:24px">Registrar fiado</h2>`+
+   (data.clientes.length?`<form id="fiado">
+   <div><label>Cliente</label><select name="cliente_id">${data.clientes.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>
+   <div><label>Valor</label><input name="valor" type="number" min="1" step="1" required placeholder="15000"></div>
+   <div class="full"><label>Concepto</label><input name="concepto" required placeholder="Ej. Almuerzo y gaseosa"></div>
+   <div class="full"><button class="primary">Guardar fiado</button></div></form>`
+   :'<div class="empty">Primero agrega un cliente.</div>')+
+   '<h2 style="margin-top:24px">Por cobrar</h2>'+
+   (data.fiados.length?data.fiados.map(x=>`<div class="item"><div><strong>${nombreCliente(x.cliente_id)}</strong><br><small class="muted">${esc(x.concepto)} · ${fecha(x.created_at)}${x.pagado?' · Pagado':''}</small></div><div><span class="amount ${x.pagado?'positive':'negative'}">${money(x.valor)}</span> ${x.pagado?'':`<button class="secondary" data-pay="${x.id}">Pagó</button>`} <button class="secondary" data-del-fiado="${x.id}">🗑</button></div></div>`).join(''):'<div class="empty">No hay fiados registrados.</div>');
+   $('cliente').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+     const r=await db.from('clientes').insert({nombre:String(f.get('nombre')).trim(),telefono:String(f.get('telefono')||'').trim()||null});
+     if(r.error)return msg(r.error.message,true);msg('Cliente agregado.');await load();};
+   const ff=$('fiado');if(ff)ff.onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+     const r=await db.from('fiados').insert({cliente_id:f.get('cliente_id'),concepto:String(f.get('concepto')).trim(),valor:Number(f.get('valor'))});
+     if(r.error)return msg(r.error.message,true);msg('Fiado guardado.');await load();};}
+ v.querySelectorAll('[data-del-mov]').forEach(b=>b.onclick=async()=>{if(confirm('¿Borrar este registro?')){await db.from('movimientos').delete().eq('id',b.dataset.delMov);await load();}});
+ v.querySelectorAll('[data-del-prod]').forEach(b=>b.onclick=async()=>{if(confirm('¿Borrar este producto?')){await db.from('productos').delete().eq('id',b.dataset.delProd);await load();}});
+ v.querySelectorAll('[data-del-fiado]').forEach(b=>b.onclick=async()=>{if(confirm('¿Borrar este fiado?')){await db.from('fiados').delete().eq('id',b.dataset.delFiado);await load();}});
+ v.querySelectorAll('[data-pay]').forEach(b=>b.onclick=async()=>{await db.from('fiados').update({pagado:true}).eq('id',b.dataset.pay);msg('Fiado marcado como pagado.');await load();});
+ v.querySelectorAll('[data-inc]').forEach(b=>b.onclick=async()=>{const p=data.productos.find(x=>x.id===b.dataset.inc);await db.from('productos').update({cantidad:p.cantidad+1}).eq('id',p.id);await load();});
+ v.querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{const p=data.productos.find(x=>x.id===b.dataset.dec);if(p.cantidad>0){await db.from('productos').update({cantidad:p.cantidad-1}).eq('id',p.id);await load();}});
 }
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.getElementById('notice').innerHTML='';render()});
-render();
-</script>
-<script>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.error('No se pudo activar el modo sin conexión:', err));
-  });
-}
-</script>
-</body></html>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('notice').innerHTML='';render();});
+</script></body></html>
