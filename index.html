@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#145da8">
+<meta name="description" content="Administra ventas, gastos e inventario de tu negocio.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Mi Negocio Fácil</title>
 <style>
 :root{--blue:#145da8;--blue2:#eaf3ff;--ink:#172334;--muted:#68778a;--bg:#f3f6fa;--green:#16834a;--red:#bd3542;--line:#e4eaf1}
@@ -40,7 +43,7 @@ footer{max-width:960px;margin:auto;padding:0 18px 30px;color:var(--muted);font-s
 <div id="notice" aria-live="polite"></div>
 <section class="panel" id="view"></section>
 </main>
-<footer>Versión inicial · Los datos se guardan únicamente en este navegador y dispositivo. Exporta una copia de seguridad con frecuencia. Esta herramienta no reemplaza la contabilidad ni la facturación electrónica.</footer>
+<footer>Versión inicial · En esta versión los datos se guardan únicamente en este navegador y dispositivo. No hay cuentas ni sincronización en la nube. Exporta una copia de seguridad con frecuencia. Esta herramienta no reemplaza la contabilidad ni la facturación electrónica.</footer>
 <script>
 const KEY='mnegociofacil_v1';
 let data={sales:[],expenses:[],products:[]};
@@ -60,5 +63,12 @@ if(tab==='inventario'){v.innerHTML='<h2>Inventario</h2><form id="product"><div><
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.getElementById('notice').innerHTML='';render()});
 render();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.error('No se pudo activar el modo sin conexión:', err));
+  });
+}
 </script>
 </body></html>
