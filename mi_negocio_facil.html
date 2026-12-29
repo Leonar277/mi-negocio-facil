@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#145da8">
+<title>Mi Negocio Fácil</title>
+<style>
+:root{--blue:#145da8;--blue2:#eaf3ff;--ink:#172334;--muted:#68778a;--bg:#f3f6fa;--green:#16834a;--red:#bd3542;--line:#e4eaf1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#104d91,#1877c9);color:white;padding:22px max(18px,calc((100vw - 960px)/2));}
+header h1{margin:0;font-size:24px}header p{margin:5px 0 0;color:#dcecff}
+main{max-width:960px;margin:18px auto;padding:0 14px 40px}.hero{background:white;border-radius:18px;padding:18px;box-shadow:0 5px 20px #17395c12}
+.hero small,.muted{color:var(--muted)}.balance{font-size:32px;font-weight:800;margin:5px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f7f9fc;padding:13px;border-radius:13px}.metric b{display:block;font-size:19px;margin-top:5px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;padding:10px 14px;border-radius:999px;color:var(--ink);font-weight:650}.tabs button.active{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{background:white;border-radius:16px;padding:18px;box-shadow:0 5px 20px #17395c0b}.panel h2{font-size:19px;margin:0 0 14px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:10px;font:inherit;background:white;color:var(--ink)}.full{grid-column:1/-1}
+button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:white;border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer}
+.list{margin-top:17px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.amount{font-weight:750;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
+.notice{padding:10px 12px;border-radius:10px;background:#eaf7ef;color:#17633b;margin:12px 0}.empty{padding:18px;text-align:center;color:var(--muted);background:#f8fafc;border-radius:12px}
+footer{max-width:960px;margin:auto;padding:0 18px 30px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards .metric:last-child{grid-column:1/-1}form{grid-template-columns:1fr}.full{grid-column:auto}.balance{font-size:28px}}
+</style>
+</head>
+<body>
+<header><h1>▣ Mi Negocio Fácil</h1><p>Tu negocio, bajo control.</p></header>
+<main>
+<section class="hero">
+ <small>Balance registrado</small><div class="balance" id="balance">$0</div>
+ <div class="cards">
+  <div class="metric"><small>Ventas</small><b class="positive" id="salesTotal">$0</b></div>
+  <div class="metric"><small>Gastos</small><b class="negative" id="expensesTotal">$0</b></div>
+  <div class="metric"><small>Productos</small><b id="productCount">0</b></div>
+ </div>
+</section>
+<nav class="tabs" aria-label="Secciones">
+ <button class="active" data-tab="inicio">Resumen</button><button data-tab="ventas">Ventas</button><button data-tab="gastos">Gastos</button><button data-tab="inventario">Inventario</button>
+</nav>
+<div id="notice" aria-live="polite"></div>
+<section class="panel" id="view"></section>
+</main>
+<footer>Versión inicial · Los datos se guardan únicamente en este navegador y dispositivo. Exporta una copia de seguridad con frecuencia. Esta herramienta no reemplaza la contabilidad ni la facturación electrónica.</footer>
+<script>
+const KEY='mnegociofacil_v1';
+let data={sales:[],expenses:[],products:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved)data={...data,...saved}}catch(e){}
+let tab='inicio';
+const money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function totals(){let s=data.sales.reduce((a,x)=>a+x.amount,0),g=data.expenses.reduce((a,x)=>a+x.amount,0);return{s,g}}
+function updateHeader(){let {s,g}=totals();document.getElementById('balance').textContent=money(s-g);document.getElementById('salesTotal').textContent=money(s);document.getElementById('expensesTotal').textContent=money(g);document.getElementById('productCount').textContent=data.products.length}
+function msg(t){document.getElementById('notice').innerHTML='<div class="notice">'+esc(t)+'</div>'}
+function rows(arr,type){if(!arr.length)return '<div class="empty">Todavía no hay registros.</div>';return '<div class="list">'+arr.slice().reverse().map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small class="muted">${new Date(x.date).toLocaleDateString('es-CO')}</small></div><span class="amount ${type==='Venta'?'positive':'negative'}">${type==='Venta'?'+':'−'}${money(x.amount)}</span></div>`).join('')+'</div>'}
+function render(){updateHeader();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let v=document.getElementById('view');
+if(tab==='inicio'){let recent=[...data.sales.map(x=>({...x,type:'Venta'})),...data.expenses.map(x=>({...x,type:'Gasto'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);v.innerHTML='<h2>Actividad reciente</h2>'+(recent.length?'<div class="list">'+recent.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><small class="muted">${x.type} · ${new Date(x.date).toLocaleDateString('es-CO')}</small></div><span class="amount ${x.type==='Venta'?'positive':'negative'}">${x.type==='Venta'?'+':'−'}${money(x.amount)}</span></div>`).join('')+'</div>':'<div class="empty">Registra tu primera venta o gasto para comenzar.</div>')+'<p class="muted">Consejo: registra cada movimiento para que el resumen sea útil.</p>'}
+if(tab==='ventas'||tab==='gastos'){let sale=tab==='ventas';v.innerHTML=`<h2>Registrar ${sale?'venta':'gasto'}</h2><form id="entry"><div class="full"><label>Concepto</label><input name="name" maxlength="70" required placeholder="${sale?'Ej. Venta de almuerzo':'Ej. Compra de insumos'}"></div><div class="full"><label>Valor en pesos colombianos</label><input name="amount" type="number" min="1" step="1" required placeholder="25000"></div><div class="full"><button class="primary" type="submit">Guardar ${sale?'venta':'gasto'}</button></div></form><h2 style="margin-top:22px">Historial</h2>${rows(sale?data.sales:data.expenses,sale?'Venta':'Gasto')}`;document.getElementById('entry').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),amount=Number(f.get('amount'));if(!name||!Number.isSafeInteger(amount)||amount<=0)return;(sale?data.sales:data.expenses).push({name,amount,date:new Date().toISOString()});save();msg((sale?'Venta':'Gasto')+' guardado correctamente.')}}
+if(tab==='inventario'){v.innerHTML='<h2>Inventario</h2><form id="product"><div><label>Producto</label><input name="name" maxlength="70" required placeholder="Ej. Gaseosa"></div><div><label>Cantidad</label><input name="qty" type="number" min="1" step="1" required value="1"></div><div class="full"><button class="primary">Agregar producto</button></div></form><div class="list">'+(data.products.length?data.products.map((p,i)=>`<div class="item"><div><strong>${esc(p.name)}</strong><small class="muted">${p.qty} unidades</small></div><div><button class="secondary" data-dec="${i}">−</button> <button class="secondary" data-inc="${i}">+</button></div></div>`).join(''):'<div class="empty">Aún no has agregado productos.</div>')+'</div>';document.getElementById('product').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),qty=Number(f.get('qty'));if(!name||!Number.isSafeInteger(qty)||qty<1)return;let p=data.products.find(x=>x.name.toLowerCase()===name.toLowerCase());if(p)p.qty+=qty;else data.products.push({name,qty});save();msg('Inventario actualizado.')};v.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{data.products[+b.dataset.inc].qty++;save()});v.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let p=data.products[+b.dataset.dec];if(p.qty>0)p.qty--;save()})}
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.getElementById('notice').innerHTML='';render()});
+render();
+</script>
+</body></html>
